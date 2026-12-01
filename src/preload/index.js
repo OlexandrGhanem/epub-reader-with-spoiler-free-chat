@@ -18,6 +18,7 @@ contextBridge.exposeInMainWorld('api', {
   // args: { id, total }
   saveTotalChars: (args) => ipcRenderer.invoke('book:totalChars', args),
   saveProgress: (args) => ipcRenderer.invoke('progress:save', args),
-  getProgress: (id) => ipcRenderer.invoke('progress:get', id)
+  getProgress: (id) => ipcRenderer.invoke('progress:get', id),
+  submitIndex: (args) => ipcRenderer.invoke('index:submit', args)
   // you will add one line here for every new channel
 })

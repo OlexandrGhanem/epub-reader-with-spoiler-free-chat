@@ -7,7 +7,7 @@ import { useStore } from '../store'
 import { globalOffsetFromLocation } from '../lib/position'
 
 // Shows the position debug overlay (PosBadge). Set to false for release.
-const DEBUG = false;
+const DEBUG = true
 
 const isCfi = (value) => typeof value === 'string' && value.startsWith('epubcfi(')
 
@@ -141,11 +141,12 @@ export default function Reader({ bookId, onBack }) {
       (chapters) => {
         if (!active) return
         useStore.getState().set({ chapters })
-        const total = chapters.reduce((sum, c) => sum + c.length, 0)
-        // the Library's "% read" divides max_pos by this
-        window.api
-          .saveTotalChars({ id: bookId, total })
-          .catch((err) => console.warn('Could not save book length:', err))
+        // Chunk the text into the database for search. This also stores the
+        // book's total length, which the Library's "% read" divides max_pos by.
+        window.api.submitIndex({ bookId, chapters }).then(
+          ({ chunkCount }) => DEBUG && console.log('Chunks in database:', chunkCount),
+          (err) => console.warn('Could not index book:', err)
+        )
       },
       (err) => active && console.warn('Could not extract book text:', err)
     )
