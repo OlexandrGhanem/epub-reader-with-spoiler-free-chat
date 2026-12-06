@@ -5,6 +5,7 @@ import icon from '../../resources/icon.png?asset'
 import { getDb } from './db'
 import { registerIpc } from './ipc'
 import { backfillMeta } from './library'
+import { embedTexts } from './llm'
 
 function createWindow() {
   // Create the browser window.
@@ -72,6 +73,12 @@ app.whenReady().then(async () => {
     // dock icon is clicked and there are no other windows open.
     if (BrowserWindow.getAllWindows().length === 0) createWindow()
   })
+
+  // TEMPORARY test: should print "dims: 768" in the terminal
+  embedTexts(['search_document: hello world']).then(
+    (v) => console.log('dims:', v[0].length),
+    (err) => console.warn('Embedding test failed:', err)
+  )
 })
 
 // Quit when all windows are closed, except on macOS. There, it's common

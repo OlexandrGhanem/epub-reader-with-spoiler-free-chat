@@ -17,3 +17,11 @@ export async function checkStatus() {
     return { ollamaUp: false, missing: [EMBED_MODEL, CHAT_MODEL] }
   }
 }
+
+// Turns an array of strings into an array of vectors, in the same order.
+// nomic-embed-text expects a prefix on every string: 'search_document: ' for
+// book text, 'search_query: ' for questions. The caller adds it.
+export async function embedTexts(texts) {
+  const { embeddings } = await ollama.embed({ model: EMBED_MODEL, input: texts })
+  return embeddings
+}
