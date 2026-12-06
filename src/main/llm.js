@@ -25,3 +25,6 @@ export async function embedTexts(texts) {
   const { embeddings } = await ollama.embed({ model: EMBED_MODEL, input: texts })
   return embeddings
 }
+
+// A vector as raw 32-bit floats, for the chunks.embedding BLOB column.
+export const toBlob = (vec) => Buffer.from(Float32Array.from(vec).buffer)

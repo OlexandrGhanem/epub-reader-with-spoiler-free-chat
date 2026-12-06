@@ -1,7 +1,6 @@
 import { contextBridge, ipcRenderer } from 'electron'
 
 // helper: listen to an event from main; returns a function that stops listening
-// eslint-disable-next-line no-unused-vars
 const on = (channel) => (callback) => {
   const handler = (_event, data) => callback(data)
   ipcRenderer.on(channel, handler)
@@ -19,6 +18,8 @@ contextBridge.exposeInMainWorld('api', {
   saveTotalChars: (args) => ipcRenderer.invoke('book:totalChars', args),
   saveProgress: (args) => ipcRenderer.invoke('progress:save', args),
   getProgress: (id) => ipcRenderer.invoke('progress:get', id),
-  submitIndex: (args) => ipcRenderer.invoke('index:submit', args)
+  submitIndex: (args) => ipcRenderer.invoke('index:submit', args),
+  indexStatus: (id) => ipcRenderer.invoke('index:status', id),
+  onIndexProgress: on('index:progress')
   // you will add one line here for every new channel
 })
