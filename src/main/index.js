@@ -26,7 +26,9 @@ function createWindow() {
   })
 
   mainWindow.webContents.setWindowOpenHandler((details) => {
-    shell.openExternal(details.url)
+    // Links come from the book, so only open web and mail links: other schemes
+    // (file:, ms-settings:, …) could launch programs on this computer.
+    if (/^(https?|mailto):/i.test(details.url)) shell.openExternal(details.url)
     return { action: 'deny' }
   })
 
