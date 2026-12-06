@@ -5,6 +5,7 @@ import { extractChapters } from '../lib/extract'
 import { resolveTocHref } from '../lib/toc'
 import { useStore } from '../store'
 import { globalOffsetFromLocation } from '../lib/position'
+import IndexBadge from './IndexBadge'
 
 // Shows the position debug overlay (PosBadge). Set to false for release.
 const DEBUG = true
@@ -76,6 +77,19 @@ function createProgressSaver() {
       active = false
       flush()
     }
+  }
+}
+
+// epub.js creates its view manager a few frames before attaching it to the page.
+// Closing the book in between makes rendition.destroy() throw, which takes down
+// the whole React app. Drop the queued work and the unattached manager first.
+function makeDestroySafe(rendition) {
+  const destroy = rendition.destroy
+  rendition.destroy = () => {
+    rendition.q.stop()
+    // the manager only gets a stage once it is attached
+    if (!rendition.manager?.stage) rendition.manager = undefined
+    destroy.call(rendition)
   }
 }
 
@@ -187,6 +201,7 @@ export default function Reader({ bookId, onBack }) {
       }}
     >
       <button onClick={onBack}>← Library</button>
+      {!error && <IndexBadge bookId={bookId} />}
       <span style={{ flex: 1 }} />
       <button
         onClick={() => setFontSize((s) => clampFont(s - 10))}
@@ -238,6 +253,7 @@ export default function Reader({ bookId, onBack }) {
           errorView={<p style={{ padding: 24 }}>This EPUB could not be opened.</p>}
           getRendition={(rendition) => {
             renditionRef.current = rendition
+            makeDestroySafe(rendition)
             // Import already stores the OPF title/author; this corrects any
             // book whose metadata the simple import-time parser misread.
             rendition.book.loaded.metadata
