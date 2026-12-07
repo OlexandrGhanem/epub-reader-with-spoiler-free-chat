@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('api', {
   getProgress: (id) => ipcRenderer.invoke('progress:get', id),
   submitIndex: (args) => ipcRenderer.invoke('index:submit', args),
   indexStatus: (id) => ipcRenderer.invoke('index:status', id),
-  onIndexProgress: on('index:progress')
+  onIndexProgress: on('index:progress'),
+  devSearch: (args) => ipcRenderer.invoke('dev:search', args)
   // you will add one line here for every new channel
 })

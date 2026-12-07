@@ -1,9 +1,11 @@
 import { ipcMain, BrowserWindow } from 'electron'
-import { checkStatus } from './llm'
+import { getDb } from './db'
+import { checkStatus, embedQuery } from './llm'
 import { importBook, listBooks, readBook, updateMeta, setTotalChars } from './library'
 import { saveProgress, getProgress } from './progress'
 import { submitBook } from './ingest'
 import { indexStatus, setActiveBook, startIndexer } from './indexer'
+import { vectorSearch, recentContext } from './retrieve'
 
 export function registerIpc() {
   ipcMain.handle('system:status', () => checkStatus())
@@ -22,5 +24,11 @@ export function registerIpc() {
     return result
   })
   ipcMain.handle('index:status', (_e, id) => indexStatus(id))
+  ipcMain.handle('dev:search', async (_e, { bookId, query, boundary }) => {
+    const db = getDb()
+    const qVec = await embedQuery(query)
+    const hits = vectorSearch(db, bookId, qVec, boundary)
+    return { hits, recent: recentContext(db, bookId, boundary).slice(-300) }
+  })
   // every new channel you build later goes in this function
 }

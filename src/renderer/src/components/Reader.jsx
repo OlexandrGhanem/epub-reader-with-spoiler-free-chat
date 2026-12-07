@@ -6,8 +6,9 @@ import { resolveTocHref } from '../lib/toc'
 import { useStore } from '../store'
 import { globalOffsetFromLocation } from '../lib/position'
 import IndexBadge from './IndexBadge'
+import DevPanel from './DevPanel'
 
-// Shows the position debug overlay (PosBadge). Set to false for release.
+// Shows the debug tools (PosBadge and the Dev button). Set to false for release.
 const DEBUG = true
 
 const isCfi = (value) => typeof value === 'string' && value.startsWith('epubcfi(')
@@ -112,6 +113,7 @@ export default function Reader({ bookId, onBack }) {
   const [prefs] = useState(loadPrefs)
   const [fontSize, setFontSize] = useState(prefs.fontSize)
   const [theme, setTheme] = useState(prefs.theme)
+  const [dev, setDev] = useState(false) // whether the DevPanel is open
 
   useEffect(() => {
     renditionRef.current?.themes.fontSize(fontSize + '%')
@@ -203,6 +205,7 @@ export default function Reader({ bookId, onBack }) {
       <button onClick={onBack}>← Library</button>
       {!error && <IndexBadge bookId={bookId} />}
       <span style={{ flex: 1 }} />
+      {DEBUG && <button onClick={() => setDev((d) => !d)}>Dev</button>}
       <button
         onClick={() => setFontSize((s) => clampFont(s - 10))}
         disabled={fontSize <= MIN_FONT}
@@ -287,6 +290,7 @@ export default function Reader({ bookId, onBack }) {
           }}
         />
         {DEBUG && <PosBadge />}
+        {dev && <DevPanel bookId={bookId} />}
         <AskButton />
       </div>
     </div>
