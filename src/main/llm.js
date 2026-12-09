@@ -38,3 +38,16 @@ export async function embedQuery(question) {
 
 // A vector as raw 32-bit floats, for the chunks.embedding BLOB column.
 export const toBlob = (vec) => Buffer.from(Float32Array.from(vec).buffer)
+
+// Streams the model's reply. Await it first, then loop over the parts:
+//   const stream = await chatStream(messages)
+//   for await (const part of stream) text += part.message.content
+// stream.abort() stops the reply early (the loop then throws an AbortError).
+export async function chatStream(messages, model = CHAT_MODEL) {
+  return ollama.chat({
+    model,
+    messages,
+    stream: true,
+    options: { temperature: 0.2, num_ctx: 8192 }
+  })
+}
