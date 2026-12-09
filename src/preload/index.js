@@ -21,6 +21,11 @@ contextBridge.exposeInMainWorld('api', {
   submitIndex: (args) => ipcRenderer.invoke('index:submit', args),
   indexStatus: (id) => ipcRenderer.invoke('index:status', id),
   onIndexProgress: on('index:progress'),
-  devSearch: (args) => ipcRenderer.invoke('dev:search', args)
+  devSearch: (args) => ipcRenderer.invoke('dev:search', args),
+  ask: (args) => ipcRenderer.invoke('chat:ask', args),
+  cancelAsk: (requestId) => ipcRenderer.invoke('chat:cancel', requestId),
+  onToken: on('chat:token'),
+  onDone: on('chat:done'),
+  onChatError: on('chat:error')
   // you will add one line here for every new channel
 })

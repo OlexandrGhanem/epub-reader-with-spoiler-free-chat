@@ -6,6 +6,7 @@ import { saveProgress, getProgress } from './progress'
 import { submitBook } from './ingest'
 import { indexStatus, setActiveBook, startIndexer } from './indexer'
 import { vectorSearch, recentContext } from './retrieve'
+import { ask, cancel } from './chat'
 
 export function registerIpc() {
   ipcMain.handle('system:status', () => checkStatus())
@@ -30,5 +31,7 @@ export function registerIpc() {
     const hits = vectorSearch(db, bookId, qVec, boundary)
     return { hits, recent: recentContext(db, bookId, boundary).slice(-300) }
   })
+  ipcMain.handle('chat:ask', (e, args) => ask(e.sender, args))
+  ipcMain.handle('chat:cancel', (_e, requestId) => cancel(requestId))
   // every new channel you build later goes in this function
 }
